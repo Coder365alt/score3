@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scoreboard Display</title>
+  <style>
+    body {
+      background-color: #111;
+      color: white;
+      font-family: 'Arial Black', sans-serif;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .team { text-align: center; }
+    .name { font-size: 4vw; color: #aaa; }
+    .score { font-size: 18vw; line-height: 1; }
+  </style>
+</head>
+<body>
+  <div class="team">
+    <div class="name">HOME</div>
+    <div class="score" id="home-display">0</div>
+  </div>
+  <div class="team">
+    <div class="name">AWAY</div>
+    <div class="score" id="away-display">0</div>
+  </div>
+
+  <script>
+    const channel = new BroadcastChannel('scoreboard_channel');
+
+    // Update screen whenever operator.html sends new scores
+    channel.onmessage = (event) => {
+      if (event.data && typeof event.data.home === 'number') {
+        document.getElementById('home-display').innerText = event.data.home;
+        document.getElementById('away-display').innerText = event.data.away;
+      }
+    };
+
+    // Ask operator.html for current score when this page loads
+    channel.postMessage('REQUEST_STATE');
+  </script>
+</body>
+</html>
