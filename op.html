@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scoreboard Operator</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 30px; }
+    button { font-size: 20px; padding: 15px 25px; margin: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Scoreboard Controls</h1>
+  <p>Open <strong>display.html</strong> in another tab or window of this same browser.</p>
+
+  <div>
+    <h2>Home: <span id="home-score">0</span></h2>
+    <button onclick="updateScore('home', 1)">+1</button>
+    <button onclick="updateScore('home', -1)">-1</button>
+  </div>
+
+  <div>
+    <h2>Away: <span id="away-score">0</span></h2>
+    <button onclick="updateScore('away', 1)">+1</button>
+    <button onclick="updateScore('away', -1)">-1</button>
+  </div>
+
+  <br>
+  <button onclick="resetScores()" style="background: #ff4d4d; color: white;">Reset All</button>
+
+  <script>
+    // Create a local browser communication channel
+    const channel = new BroadcastChannel('scoreboard_channel');
+    let scores = { home: 0, away: 0 };
+
+    function sync() {
+      document.getElementById('home-score').innerText = scores.home;
+      document.getElementById('away-score').innerText = scores.away;
+      // Send scores to display.html
+      channel.postMessage(scores);
+    }
+
+    function updateScore(team, points) {
+      scores[team] = Math.max(0, scores[team] + points);
+      sync();
+    }
+
+    function resetScores() {
+      scores = { home: 0, away: 0 };
+      sync();
+    }
+
+    // If display.html asks for the current score upon opening, send it
+    channel.onmessage = (event) => {
+      if (event.data === 'REQUEST_STATE') {
+        channel.postMessage(scores);
+      }
+    };
+  </script>
+</body>
+</html>
